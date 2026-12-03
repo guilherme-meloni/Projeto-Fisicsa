@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monitor de ruído · UEMG Ituiutaba</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topo">
+  <div class="marca"><b>Monitor de ruído</b><span>UEMG Ituiutaba · piloto no campus</span></div>
+  <nav id="abas">
+    <button data-aba="medicao" class="ativa">Medição</button>
+    <button data-aba="ocorrencias">Ocorrências</button>
+    <button data-aba="reclamacoes">Reclamações</button>
+    <button data-aba="sobre">Sobre o sistema</button>
+  </nav>
+  <div class="conta"><span id="quem"></span><button id="btnConta" class="sec">Entrar</button></div>
+</header>
+
+<main>
+<section id="medicao" class="aba">
+  <div class="painel mic">
+    <div class="mic-topo">
+      <div><h3>Medir com o microfone do meu celular</h3>
+      <p class="nota">Só liga quando você tocar no botão, e você desliga quando quiser. O som é processado no seu celular: nada é gravado e nada é enviado ao servidor. Sem calibração o valor é aproximado.</p></div>
+      <button id="btnMic">Ligar microfone</button>
+    </div>
+    <div class="mic-opts" id="micOpts" hidden>
+      <label>Tipo de área onde você está
+        <select id="micArea"><option value="residencial">Residencial, escola ou hospital (50/45)</option><option value="misto">Mista, residencial (55/50)</option><option value="comercial">Mista, comercial (60/55)</option><option value="recreacional">Mista, recreacional (65/55)</option><option value="industrial">Industrial (70/60)</option><option value="rural">Sítios e fazendas (40/35)</option></select></label>
+      <label>Ajuste de calibração: <b id="ajusteV">0</b> dB<input type="range" id="ajuste" min="-25" max="25" step="1" value="0"></label>
+    </div>
+    <p class="aviso" id="micMsg"></p>
+  </div>
+  <div class="grade">
+    <div class="coluna">
+      <div class="medidor">
+        <div class="medidor-topo">
+          <div><h2 id="nome">—</h2><p id="area"></p></div>
+          <div class="selo" id="selo">Normal</div>
+        </div>
+        <div class="leitura"><span id="valor">--.-</span><small>dB(A)</small></div>
+        <div class="barra" id="barra"><i id="marca"></i></div>
+        <div class="escala"><span>30</span><span>50</span><span>70</span><span>90</span><span>102</span></div>
+        <p class="msg" id="msg"></p>
+        <div class="medidor-pe">
+          <span>Média da janela (LAeq): <b id="media">--</b> dB(A)</span>
+          <label class="mini"><input type="checkbox" id="demo"> Tempos acelerados (demonstração)</label>
+          <button id="btnPico" class="sec claro">Provocar ruído (demonstração)</button>
+        </div>
+      </div>
+      <div class="painel">
+        <h3>Últimos 5 minutos</h3>
+        <canvas id="grafico" height="220"></canvas>
+      </div>
+    </div>
+    <div class="coluna">
+      <div class="painel">
+        <h3>Pontos de medição</h3>
+        <ul id="lista" class="lista"></ul>
+      </div>
+      <div class="painel">
+        <h3>Mapa do campus</h3>
+        <svg id="mapa" viewBox="0 0 100 100" role="img" aria-label="Mapa esquemático do campus com os sensores"></svg>
+        <p class="nota">Esquema ilustrativo. No piloto, cada ponto recebe a posição real do sensor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ocorrencias" class="aba" hidden>
+  <div class="painel larga">
+    <h3>Ocorrências geradas pelo sistema</h3>
+    <p class="nota">Uma ocorrência nasce quando o nível continua acima do limite depois do aviso. Aqui ficam as geradas neste aparelho. Em produção, o relatório segue para a autoridade.</p>
+    <div id="listaOc"></div>
+  </div>
+</section>
+
+<section id="reclamacoes" class="aba" hidden>
+  <div class="grade duas">
+    <form class="painel" id="formRec">
+      <h3>Registrar reclamação</h3>
+      <label>Ponto de medição<select id="recSensor"></select></label>
+      <label>Tipo de ruído<select id="recTipo"><option>Som automotivo</option><option>Festa ou evento</option><option>Bar ou comércio</option><option>Obra</option><option>Outro</option></select></label>
+      <label>O que está acontecendo?<textarea id="recTexto" maxlength="280" rows="4" placeholder="Descreva em poucas palavras"></textarea></label>
+      <label class="check"><input type="checkbox" id="recAnon"> Enviar sem meu nome</label>
+      <button type="submit">Enviar reclamação</button>
+      <p class="aviso" id="recMsg"></p>
+    </form>
+    <div class="painel">
+      <h3>Reclamações recentes</h3>
+      <div id="listaRec"></div>
+    </div>
+  </div>
+</section>
+
+<section id="sobre" class="aba" hidden>
+  <div class="grade duas">
+    <div class="painel">
+      <h3>O que o sistema faz</h3>
+      <p>Pequenos sensores com ESP32 e microfone MEMS medem o nível sonoro em dB(A) a cada segundo e enviam só números ao servidor. Nenhum áudio é gravado ou transmitido.</p>
+      <p>O servidor calcula a média de energia (LAeq) numa janela de tempo e compara com o limite da NBR 10151 para o tipo de área e o horário.</p>
+      <ol class="fluxo">
+        <li><b>Normal</b> O nível está dentro do limite. O sistema só registra.</li>
+        <li><b>Atenção</b> Acima do limite por 5 minutos. Moradores recebem um aviso e o LED amarelo acende.</li>
+        <li><b>Alerta</b> Ainda acima 10 minutos depois do aviso. O LED fica vermelho e nasce uma ocorrência com gráfico e horários.</li>
+        <li><b>Encaminhamento</b> A ocorrência confirmada vira relatório para a autoridade competente.</li>
+      </ol>
+      <p class="nota" id="notaDemo"></p>
+    </div>
+    <div class="painel">
+      <h3>Recursos previstos para o site final</h3>
+      <ul class="rec">
+        <li>Mapa real com os sensores coloridos pelo estado</li>
+        <li>Histórico de vários dias e médias de 1 min, 15 min e por hora</li>
+        <li>Notificações no celular quando o limite é ultrapassado</li>
+        <li>Reclamações cruzadas com o sensor mais próximo</li>
+        <li>Relatório de ocorrência em PDF para a fiscalização</li>
+        <li>Instalação na tela inicial do celular (PWA)</li>
+        <li>Classificação do tipo de ruído com TinyML, como trabalho futuro</li>
+      </ul>
+      <h3>Limites de referência (NBR 10151)</h3>
+      <table class="tab"><tr><th>Tipo de área</th><th>Dia</th><th>Noite</th></tr>
+        <tr><td>Estritamente residencial, hospitais, escolas</td><td>50</td><td>45</td></tr>
+        <tr><td>Mista, predominantemente residencial</td><td>55</td><td>50</td></tr>
+        <tr><td>Mista, comercial e administrativa</td><td>60</td><td>55</td></tr>
+        <tr><td>Mista, recreacional</td><td>65</td><td>55</td></tr>
+      </table>
+      <p class="nota">Sensores de baixo custo dão medições indicativas, sem validade pericial.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>Feito por <b>Guilherme Meloni De Souza</b> · Engenharia de Computação · UEMG Unidade Ituiutaba</span>
+  <span>Projeto Hackathon de Física Geral e Experimental I · <span id="contas">0</span> contas cadastradas</span>
+</footer>
+
+<dialog id="dlg">
+  <form id="formConta">
+    <div class="tabs2"><button type="button" data-m="entrar" class="ativa">Entrar</button><button type="button" data-m="cadastro">Criar conta</button></div>
+    <label>Nome<input id="cNome" autocomplete="username" maxlength="24" required></label>
+    <label>Senha<input id="cSenha" type="password" autocomplete="current-password" minlength="4" required></label>
+    <p class="nota">A conta guarda seu nome, o hash da senha e o IP do aparelho. A senha viaja por HTTPS e é guardada só como hash. Mesmo assim, não reutilize uma senha importante.</p>
+    <p class="aviso" id="cMsg"></p>
+    <div class="botoes"><button type="button" class="sec" id="cFechar">Cancelar</button><button type="submit" id="cOk">Entrar</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
