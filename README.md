@@ -10,7 +10,7 @@
 [![Vercel](https://img.shields.io/badge/deploy-Vercel-000000?style=for-the-badge&logo=vercel)](https://fisica-bice.vercel.app/)
 [![Neon Postgres](https://img.shields.io/badge/banco-Neon_Postgres-00e5a0?style=for-the-badge&logo=postgresql)](https://neon.tech)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?style=for-the-badge&logo=node.js)](https://nodejs.org)
-[![Licença](https://img.shields.io/badge/licen%C3%A7a-ver_no_reposit%C3%B3rio-lightgrey?style=for-the-badge)](#)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue?style=for-the-badge)](LICENSE)
 
 > Um site que mede o barulho ao redor com o microfone do próprio celular, compara com o limite da **NBR 10151** e avisa a comunidade quando o ruído passa do aceitável — **sem gravar nenhum áudio**.
 

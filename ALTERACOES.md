@@ -41,3 +41,9 @@ Capturas reais do site ao vivo (https://fisica-bice.vercel.app/), com Playwright
 1. Veja a prévia do README nesta branch (`Frajo`) no GitHub.
 2. Se estiver bom, faça o merge para `main` quando quiser.
 3. Só então, no dia da apresentação, mude o repositório de privado para público — essa parte é com o Gui, não foi feita aqui.
+
+# Alterações — licença MIT (28/12/2026)
+
+- Criado o arquivo `LICENSE` (MIT, Guilherme Meloni), por decisão do Gui. O repo estava público sem licença nenhuma.
+- README: badge de licença agora diz MIT e linka para `LICENSE` (antes linkava para `#`).
+- `package.json`: adicionado `"license": "MIT"` (o `"private": true` foi mantido, ele só impede publicação no npm).
